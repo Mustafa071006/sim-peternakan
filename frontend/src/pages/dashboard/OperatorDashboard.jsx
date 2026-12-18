@@ -223,7 +223,7 @@ export default function OperatorDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Populasi Ayam"
-          value={formatInt(today.population)}
+          value={today.population} format={formatInt}
           unit="ekor"
           icon={Bird}
           tone="green"
@@ -232,7 +232,7 @@ export default function OperatorDashboard() {
         />
         <StatCard
           label="Produksi Telur Hari Ini"
-          value={formatInt(today.eggs)}
+          value={today.eggs} format={formatInt}
           unit="butir"
           icon={Egg}
           tone="amber"
@@ -245,7 +245,7 @@ export default function OperatorDashboard() {
         />
         <StatCard
           label="Hen Day (HD)"
-          value={formatPercent(today.henDay)}
+          value={today.henDay} format={formatPercent}
           icon={TrendingUp}
           tone="sky"
           badge={
@@ -265,7 +265,7 @@ export default function OperatorDashboard() {
         />
         <StatCard
           label="Ayam Mati Hari Ini"
-          value={formatInt(today.mati)}
+          value={today.mati} format={formatInt}
           unit="ekor"
           icon={HeartPulse}
           tone="rose"

@@ -147,12 +147,12 @@ export default function PeriodeListPage() {
         <StatRowSkeleton />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Total Periode" value={formatInt(stats.total)} icon={CalendarRange} tone="green" />
-          <StatCard label="Sedang Berjalan" value={formatInt(stats.aktif)} icon={CircleDashed} tone="sky" />
-          <StatCard label="Selesai" value={formatInt(stats.selesai)} icon={CheckCircle2} tone="amber" />
+          <StatCard label="Total Periode" value={stats.total} format={formatInt} icon={CalendarRange} tone="green" />
+          <StatCard label="Sedang Berjalan" value={stats.aktif} format={formatInt} icon={CircleDashed} tone="sky" />
+          <StatCard label="Selesai" value={stats.selesai} format={formatInt} icon={CheckCircle2} tone="amber" />
           <StatCard
             label="Total Populasi Aktif"
-            value={formatInt(stats.populasiAktif)}
+            value={stats.populasiAktif} format={formatInt}
             unit="ekor"
             icon={Users}
             tone="rose"

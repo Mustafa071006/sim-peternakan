@@ -68,3 +68,25 @@ export function useCreateVaksinasi() {
     },
   });
 }
+
+export function useUpdateVaksinasi() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }) => vaksinasiService.update(id, body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vaksinasi"] });
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+}
+
+export function useDeleteVaksinasi() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => vaksinasiService.remove(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vaksinasi"] });
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+}

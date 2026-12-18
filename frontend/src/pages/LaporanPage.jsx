@@ -208,28 +208,28 @@ export default function LaporanPage() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="Total Produksi Telur"
-              value={formatInt(d.totals.totalTelur)}
+              value={d.totals.totalTelur} format={formatInt}
               unit="butir"
               icon={Egg}
               tone="amber"
             />
             <StatCard
               label="Total Pakan"
-              value={formatNumber(d.totals.totalPakanKg)}
+              value={d.totals.totalPakanKg} format={formatNumber}
               unit="kg"
               icon={Leaf}
               tone="green"
             />
             <StatCard
               label="Total Ayam Mati"
-              value={formatInt(d.totals.totalMati)}
+              value={d.totals.totalMati} format={formatInt}
               unit="ekor"
               icon={HeartPulse}
               tone="rose"
             />
             <StatCard
               label="Rata-rata Populasi"
-              value={formatInt(d.totals.avgPopulasi)}
+              value={d.totals.avgPopulasi} format={formatInt}
               unit="ekor"
               icon={Bird}
               tone="sky"

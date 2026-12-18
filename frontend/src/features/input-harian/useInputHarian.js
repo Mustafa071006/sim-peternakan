@@ -7,6 +7,8 @@ import {
   useCreateProduksi,
   useCreateFeed,
   useCreateMortalitas,
+  useVaksinasiList,
+  useCreateVaksinasi,
 } from "../../hooks/useDailyRecords";
 import { useJenisPakan } from "../../hooks/useMasters";
 import { byPeriode, isToday, sumProduksi } from "../analytics/compute";
@@ -15,7 +17,7 @@ import { toApiDate } from "../../utils/format";
 
 /**
  * Orchestrates the unified daily-input screen. Each section (pakan,
- * mortalitas, produksi) allows any number of entries per day — e.g. mortality
+ * mortalitas, produksi, vaksinasi) allows any number of entries per day — e.g. mortality
  * can rise more than once in the same day — so the form always stays open;
  * `todayEntries`/`todayTotal*` surface what's already been logged today as a
  * running summary rather than locking the section after the first save.
@@ -24,16 +26,19 @@ export function useInputHarian(periode) {
   const produksiQ = useProduksiList();
   const feedQ = useFeedList();
   const mortalitasQ = useMortalitasList();
+  const vaksinasiQ = useVaksinasiList();
   const jenisPakanQ = useJenisPakan();
 
   const createProduksi = useCreateProduksi();
   const createFeed = useCreateFeed();
   const createMortalitas = useCreateMortalitas();
+  const createVaksinasi = useCreateVaksinasi();
 
   const isLoading =
     produksiQ.isLoading ||
     feedQ.isLoading ||
     mortalitasQ.isLoading ||
+    vaksinasiQ.isLoading ||
     jenisPakanQ.isLoading;
 
   const state = useMemo(() => {
@@ -49,6 +54,9 @@ export function useInputHarian(periode) {
       .filter((r) => isToday(r.tanggal))
       .sort(sortByCreated);
     const todayMort = byPeriode(mortalitasQ.data, periode.id)
+      .filter((r) => isToday(r.tanggal))
+      .sort(sortByCreated);
+    const todayVaksin = byPeriode(vaksinasiQ.data, periode.id)
       .filter((r) => isToday(r.tanggal))
       .sort(sortByCreated);
 
@@ -73,16 +81,27 @@ export function useInputHarian(periode) {
         todayEntries: todayProduksi,
         todayTotals: pt,
       },
+      vaksinasi: {
+        todayEntries: todayVaksin,
+      },
       pakanOptions: activePakan.length ? activePakan : jenisPakanQ.data || [],
     };
-  }, [periode, feedQ.data, produksiQ.data, mortalitasQ.data, jenisPakanQ.data]);
+  }, [
+    periode,
+    feedQ.data,
+    produksiQ.data,
+    mortalitasQ.data,
+    vaksinasiQ.data,
+    jenisPakanQ.data,
+  ]);
 
   /**
    * @param {{
    *   tanggal:string,
    *   mortalitas?: { mati:number, afkir:number },
    *   feed?: { totalKg:number, pakanId:number },
-   *   produksi?: { bagus, krem, retak, beratBagusKg, beratKremKg, beratRetakKg }
+   *   produksi?: { bagus, krem, retak, beratBagusKg, beratKremKg, beratRetakKg },
+   *   vaksinasi?: { nama:string }
    * }} input
    * @returns {Promise<Array<{ section:string, ok:boolean, message:string }>>}
    */
@@ -166,6 +185,20 @@ export function useInputHarian(periode) {
       }
     }
 
+    const namaVaksin = String(input.vaksinasi?.nama || "").trim();
+    if (namaVaksin) {
+      try {
+        await createVaksinasi.mutateAsync({
+          periode_id: periode.id,
+          tanggal,
+          nama_vaksin: namaVaksin,
+        });
+        results.push({ section: "Vaksinasi", ok: true, message: "tersimpan" });
+      } catch (e) {
+        results.push({ section: "Vaksinasi", ok: false, message: getErrorMessage(e) });
+      }
+    }
+
     return results;
   }
 
@@ -176,6 +209,7 @@ export function useInputHarian(periode) {
     isSubmitting:
       createProduksi.isPending ||
       createFeed.isPending ||
-      createMortalitas.isPending,
+      createMortalitas.isPending ||
+      createVaksinasi.isPending,
   };
 }

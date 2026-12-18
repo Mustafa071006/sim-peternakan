@@ -10,6 +10,7 @@ import {
   Leaf,
   RotateCcw,
   Save,
+  Syringe,
   Users,
 } from "lucide-react";
 
@@ -24,6 +25,7 @@ import { ConfirmDialog } from "../../components/ui/Modal";
 import { toast } from "../../components/ui/toast";
 import { useActivePeriode } from "../../hooks/usePeriode";
 import { useInputHarian } from "../../features/input-harian/useInputHarian";
+import { VaksinNameField } from "../../features/vaksinasi/VaksinNameField";
 import {
   avgEggWeight,
   fcr as calcFcr,
@@ -62,6 +64,20 @@ function SummaryRow({ label, value, unit, strong }) {
         {unit ? (
           <span className="ml-1 text-xs font-normal text-faint">{unit}</span>
         ) : null}
+      </span>
+    </div>
+  );
+}
+
+/** Baris hasil hitungan di bawah kolom input — gaya sama untuk kartu
+ * Mortalitas dan Pakan supaya kedua kartu sejajar. */
+function ResultRow({ label, value, unit }) {
+  return (
+    <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-line pt-3 text-[13px]">
+      <span className="text-muted">{label}</span>
+      <span className="font-semibold text-ink">
+        {value}
+        {unit ? <span className="ml-1 text-xs font-normal text-faint">{unit}</span> : null}
       </span>
     </div>
   );
@@ -123,6 +139,9 @@ export default function InputHarianPage() {
     bagus: emptyGrade(),
     retak: emptyGrade(),
   });
+  const [vaksin, setVaksin] = useState("");
+  // Diganti saat reset supaya mode "Lainnya" di VaksinNameField ikut kosong.
+  const [vaksinFieldKey, setVaksinFieldKey] = useState(0);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -230,14 +249,17 @@ export default function InputHarianPage() {
     setMati("");
     setAfkir("");
     setGrades({ krem: emptyGrade(), bagus: emptyGrade(), retak: emptyGrade() });
+    setVaksin("");
+    setVaksinFieldKey((k) => k + 1);
   };
 
   const validate = () => {
     const hasFeed = Number(totalKg) > 0;
     const hasMort = summary.totalMati > 0;
     const hasEgg = summary.perGrade.some((g) => g.butir > 0);
+    const hasVaksin = vaksin.trim().length > 0;
 
-    if (!hasFeed && !hasMort && !hasEgg) {
+    if (!hasFeed && !hasMort && !hasEgg && !hasVaksin) {
       toast.warning("Isi minimal satu bagian sebelum menyimpan.");
       return false;
     }
@@ -273,6 +295,7 @@ export default function InputHarianPage() {
         beratKremKg: grades.krem.beratKg,
         beratRetakKg: grades.retak.beratKg,
       },
+      vaksinasi: { nama: vaksin },
     });
     setSubmitting(false);
     setConfirmOpen(false);
@@ -324,9 +347,11 @@ export default function InputHarianPage() {
               <CardHeader
                 icon={HeartPulse}
                 title="1. Data Mortalitas"
-                subtitle="Jumlah ayam yang mati atau afkir hari ini."
+                subtitle="Jumlah ayam mati dan afkir hari ini."
               />
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              {/* Struktur sama persis dengan kartu Pakan: 2 kolom tanpa hint,
+                  lalu satu ResultRow — supaya tinggi & garisnya sejajar. */}
+              <div className="mt-4 space-y-3">
                 <TextField
                   label="Ayam Mati"
                   type="number"
@@ -346,9 +371,13 @@ export default function InputHarianPage() {
                   placeholder="0"
                   value={afkir}
                   onChange={(e) => setAfkir(e.target.value)}
-                  hint="Opsional. Ikut mengurangi populasi."
                 />
               </div>
+              <ResultRow
+                label="Populasi setelah input"
+                value={formatInt(summary.effectivePopulation)}
+                unit="ekor"
+              />
               <TodayLog
                 entries={st.mortalitas.todayEntries}
                 totalLabel={`total ${formatInt(st.mortalitas.todayTotal)} ekor`}
@@ -365,7 +394,7 @@ export default function InputHarianPage() {
               <CardHeader
                 icon={Leaf}
                 title="2. Data Pakan"
-                subtitle="Total pakan yang diberikan hari ini untuk seluruh populasi."
+                subtitle="Total pakan seluruh populasi hari ini."
               />
               <div className="mt-4 space-y-3">
                 <SelectField
@@ -390,13 +419,13 @@ export default function InputHarianPage() {
                   placeholder="0"
                   value={totalKg}
                   onChange={(e) => setTotalKg(e.target.value)}
-                  hint={
-                    summary.gramPerEkor > 0
-                      ? `Setara ${formatInt(summary.gramPerEkor)} gram/ekor dari populasi ${formatInt(summary.effectivePopulation)} ekor.`
-                      : "Gram/ekor dihitung otomatis dari total pakan dibagi populasi."
-                  }
                 />
               </div>
+              <ResultRow
+                label="Setara pakan per ekor"
+                value={summary.gramPerEkor > 0 ? formatInt(summary.gramPerEkor) : "—"}
+                unit="gram/ekor"
+              />
               <TodayLog
                 entries={st.feed.todayEntries}
                 totalLabel={`total ${formatNumber(st.feed.todayTotalKg)} kg`}
@@ -496,6 +525,26 @@ export default function InputHarianPage() {
               )}
             />
           </Card>
+
+          {/* Vaccination (optional) */}
+          <Card className="p-5">
+            <CardHeader
+              icon={Syringe}
+              title="4. Vaksinasi (opsional)"
+              subtitle="Isi hanya jika ada vaksinasi pada tanggal input. Data bisa diubah atau dihapus di Riwayat Data."
+            />
+            <div className="mt-4 max-w-md">
+              <VaksinNameField
+                key={vaksinFieldKey}
+                value={vaksin}
+                onChange={setVaksin}
+              />
+            </div>
+            <TodayLog
+              entries={st.vaksinasi.todayEntries}
+              renderItem={(r) => r.nama_vaksin}
+            />
+          </Card>
         </div>
 
         {/* Summary rail */}
@@ -541,6 +590,9 @@ export default function InputHarianPage() {
                   unit="g/butir"
                 />
               </div>
+              <div className="py-2">
+                <SummaryRow label="Vaksinasi" value={vaksin.trim() || "—"} />
+              </div>
               <div className="pt-2">
                 <SummaryRow
                   label="Hen Day (HD)"
@@ -584,7 +636,7 @@ export default function InputHarianPage() {
         onConfirm={doSubmit}
         loading={submitting}
         title="Simpan entri ini?"
-        description="Entri akan ditambahkan sebagai data baru dan tidak bisa diubah setelah disimpan. Pastikan nilai yang diisi sudah benar."
+        description="Entri akan ditambahkan sebagai data baru. Data mortalitas, pakan, dan produksi tidak bisa diubah setelah disimpan; data vaksinasi masih bisa diubah di Riwayat Data. Pastikan nilai yang diisi sudah benar."
         confirmLabel="Ya, Simpan"
       />
     </div>

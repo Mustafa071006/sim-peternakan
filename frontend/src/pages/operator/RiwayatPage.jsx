@@ -23,6 +23,7 @@ import { EmptyState, ErrorState } from "../../components/ui/States";
 import { RiwayatSkeleton } from "../../components/skeletons/PageSkeletons";
 import { useActivePeriode } from "../../hooks/usePeriode";
 import { useDailyLog } from "../../features/riwayat/useDailyLog";
+import { VaksinasiRiwayatCard } from "../../features/vaksinasi/VaksinasiRiwayatCard";
 import { downloadCsv } from "../../utils/export";
 import {
   formatDate,
@@ -41,6 +42,7 @@ const DATA_TYPES = [
   { value: "pakan", label: "Data Pakan" },
   { value: "mortalitas", label: "Data Mortalitas" },
   { value: "populasi", label: "Data Populasi" },
+  { value: "vaksinasi", label: "Vaksinasi" },
 ];
 
 export default function RiwayatPage() {
@@ -334,28 +336,28 @@ export default function RiwayatPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Rata-rata Populasi"
-          value={formatInt(log.totals.avgPopulasi)}
+          value={log.totals.avgPopulasi} format={formatInt}
           unit="ekor"
           icon={Bird}
           tone="green"
         />
         <StatCard
           label="Total Produksi Telur"
-          value={formatInt(log.totals.totalTelur)}
+          value={log.totals.totalTelur} format={formatInt}
           unit="butir"
           icon={Egg}
           tone="amber"
         />
         <StatCard
           label="Total Pakan"
-          value={formatNumber(log.totals.totalPakanKg)}
+          value={log.totals.totalPakanKg} format={formatNumber}
           unit="kg"
           icon={Leaf}
           tone="sky"
         />
         <StatCard
           label="Total Ayam Mati"
-          value={formatInt(log.totals.totalMati)}
+          value={log.totals.totalMati} format={formatInt}
           unit="ekor"
           icon={HeartPulse}
           tone="rose"
@@ -363,59 +365,67 @@ export default function RiwayatPage() {
       </div>
 
       {/* Table */}
-      <Card className="p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-[15px] font-semibold text-ink">Data Harian</h3>
-            <p className="text-[13px] text-muted">
-              Daftar data harian yang telah diinput.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Cari tanggal…"
-              className="w-48"
-            />
-            <Button
-              variant="outline"
-              icon={Download}
-              onClick={exportCsv}
-              disabled={!filtered.length}
-            >
-              Unduh Data
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <DataTable
-            columns={columns}
-            rows={pageRows}
-            loading={log.isLoading}
-            empty={
-              <EmptyState
-                icon={CalendarDays}
-                title="Tidak ada data pada rentang ini"
-                description="Ubah rentang tanggal atau jenis data lalu terapkan filter."
+      {applied.type === "vaksinasi" ? (
+        <VaksinasiRiwayatCard
+          periode={activePeriode}
+          from={applied.from}
+          to={applied.to}
+        />
+      ) : (
+        <Card className="p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-[15px] font-semibold text-ink">Data Harian</h3>
+              <p className="text-[13px] text-muted">
+                Daftar data harian yang telah diinput.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Cari tanggal…"
+                className="w-48"
               />
-            }
-          />
-        </div>
+              <Button
+                variant="outline"
+                icon={Download}
+                onClick={exportCsv}
+                disabled={!filtered.length}
+              >
+                Unduh Data
+              </Button>
+            </div>
+          </div>
 
-        {filtered.length > PAGE_SIZE ? (
           <div className="mt-4">
-            <Pagination
-              page={page}
-              totalPages={totalPages}
-              totalItems={filtered.length}
-              pageSize={PAGE_SIZE}
-              onChange={setPage}
+            <DataTable
+              columns={columns}
+              rows={pageRows}
+              loading={log.isLoading}
+              empty={
+                <EmptyState
+                  icon={CalendarDays}
+                  title="Tidak ada data pada rentang ini"
+                  description="Ubah rentang tanggal atau jenis data lalu terapkan filter."
+                />
+              }
             />
           </div>
-        ) : null}
-      </Card>
+
+          {filtered.length > PAGE_SIZE ? (
+            <div className="mt-4">
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                totalItems={filtered.length}
+                pageSize={PAGE_SIZE}
+                onChange={setPage}
+              />
+            </div>
+          ) : null}
+        </Card>
+      )}
     </div>
   );
 }

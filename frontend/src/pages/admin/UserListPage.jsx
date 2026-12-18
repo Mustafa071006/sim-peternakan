@@ -251,7 +251,7 @@ export default function UserListPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Total User"
-            value={formatInt(stats.total)}
+            value={stats.total} format={formatInt}
             icon={UserRound}
             tone="green"
             hint={
@@ -262,21 +262,21 @@ export default function UserListPage() {
           />
           <StatCard
             label="Admin"
-            value={formatInt(stats.admin)}
+            value={stats.admin} format={formatInt}
             icon={ShieldCheck}
             tone="sky"
             hint="Memiliki akses penuh"
           />
           <StatCard
             label="Operator"
-            value={formatInt(stats.operator)}
+            value={stats.operator} format={formatInt}
             icon={UserCog}
             tone="amber"
             hint="Mengelola data harian"
           />
           <StatCard
             label="Tidak Aktif"
-            value={formatInt(stats.inactive)}
+            value={stats.inactive} format={formatInt}
             icon={UserX}
             tone="rose"
             hint="User nonaktif"

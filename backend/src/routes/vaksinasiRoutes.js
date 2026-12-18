@@ -28,4 +28,17 @@ router.post(
   VaksinasiController.create,
 );
 
+// ==========================
+// PUT / DELETE
+// Hanya operator kandang terkait, selama periode masih Aktif (dicek di service)
+// ==========================
+router.put(
+  "/:id",
+  roleMiddleware(ROLE.OPERATOR),
+  validate(VaksinasiValidator.updateSchema),
+  VaksinasiController.update,
+);
+
+router.delete("/:id", roleMiddleware(ROLE.OPERATOR), VaksinasiController.delete);
+
 export default router;

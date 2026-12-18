@@ -47,10 +47,13 @@ class VaksinasiModel {
     return await this.findById(id);
   }
 
-  static async findDuplicate(periodeId, tanggal, namaVaksin) {
+  // exceptId: abaikan baris itu sendiri saat update
+  static async findDuplicate(periodeId, tanggal, namaVaksin, exceptId = null) {
     const [rows] = await db.execute(
-      `SELECT id FROM vaksinasi_lama WHERE periode_id = ? AND tanggal = ? AND nama_vaksin = ? LIMIT 1`,
-      [periodeId, tanggal, namaVaksin],
+      `SELECT id FROM vaksinasi_lama
+       WHERE periode_id = ? AND tanggal = ? AND nama_vaksin = ? AND id <> ?
+       LIMIT 1`,
+      [periodeId, tanggal, namaVaksin, exceptId ?? 0],
     );
     return rows[0];
   }
@@ -61,6 +64,15 @@ class VaksinasiModel {
       [periode_id, tanggal, nama_vaksin],
     );
     return result.insertId;
+  }
+
+  static async update(id, { tanggal, nama_vaksin }) {
+    await db.execute(
+      `UPDATE vaksinasi_lama
+       SET tanggal = ?, nama_vaksin = ?, updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?`,
+      [tanggal, nama_vaksin, id],
+    );
   }
 
   static async delete(id) {

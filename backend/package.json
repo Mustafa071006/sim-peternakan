@@ -19,7 +19,7 @@
     "layered-architecture",
     "sim-peternakan"
   ],
-  "author": "Your Name",
+  "author": "Mustafa",
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",

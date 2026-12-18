@@ -159,12 +159,12 @@ export default function KandangListPage() {
         <StatRowSkeleton />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Total Kandang" value={formatInt(stats.total)} icon={Warehouse} tone="green" />
-          <StatCard label="Kandang Aktif" value={formatInt(stats.aktif)} icon={Layers} tone="sky" />
-          <StatCard label="Kandang Nonaktif" value={formatInt(stats.nonaktif)} icon={PowerOff} tone="amber" />
+          <StatCard label="Total Kandang" value={stats.total} format={formatInt} icon={Warehouse} tone="green" />
+          <StatCard label="Kandang Aktif" value={stats.aktif} format={formatInt} icon={Layers} tone="sky" />
+          <StatCard label="Kandang Nonaktif" value={stats.nonaktif} format={formatInt} icon={PowerOff} tone="amber" />
           <StatCard
             label="Tanpa Operator"
-            value={formatInt(stats.tanpaOperator)}
+            value={stats.tanpaOperator} format={formatInt}
             icon={UserRound}
             tone="rose"
           />

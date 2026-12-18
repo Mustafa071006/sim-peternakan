@@ -1,4 +1,5 @@
 import { cn } from "../../utils/cn";
+import { AnimatedNumber } from "./AnimatedNumber";
 import { Card } from "./Card";
 
 const ICON_TONES = {
@@ -13,6 +14,8 @@ const ICON_TONES = {
  *
  * props:
  *  - label, value, unit
+ *  - format     → pass with a raw numeric `value` to count up to it, shown
+ *                 via format(n) (e.g. formatInt); without it `value` renders as-is
  *  - icon, tone ("green" | "amber" | "sky" | "rose")
  *  - badge      → ReactNode rendered under the value (e.g. <TrendBadge/>)
  *  - hint       → small muted line under the badge
@@ -22,6 +25,7 @@ const ICON_TONES = {
 export function StatCard({
   label,
   value,
+  format,
   unit,
   icon: Icon,
   tone = "green",
@@ -48,8 +52,12 @@ export function StatCard({
       </div>
 
       <div className="mt-3 flex items-end gap-1.5">
-        <span className="text-[26px] font-bold leading-none tracking-tight text-ink">
-          {value}
+        <span className="text-[26px] font-bold leading-none tracking-tight tabular-nums text-ink">
+          {format ? (
+            <AnimatedNumber value={value} format={format} />
+          ) : (
+            value
+          )}
         </span>
         {unit ? (
           <span className="pb-0.5 text-[13px] font-medium text-faint">{unit}</span>

@@ -227,7 +227,7 @@ export default function AdminDashboard() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Populasi Ayam"
-            value={formatInt(v.cumulative.population)}
+            value={v.cumulative.population} format={formatInt}
             unit="ekor"
             icon={Bird}
             tone="green"
@@ -241,7 +241,7 @@ export default function AdminDashboard() {
           />
           <StatCard
             label="Produksi Telur Hari Ini"
-            value={formatInt(v.today.eggs)}
+            value={v.today.eggs} format={formatInt}
             unit="butir"
             icon={Egg}
             tone="amber"
@@ -255,7 +255,7 @@ export default function AdminDashboard() {
           />
           <StatCard
             label="Hen Day (HD)"
-            value={formatPercent(v.today.henDay)}
+            value={v.today.henDay} format={formatPercent}
             icon={TrendingUp}
             tone="sky"
             badge={
@@ -276,7 +276,7 @@ export default function AdminDashboard() {
           />
           <StatCard
             label="Ayam Mati Hari Ini"
-            value={formatInt(v.today.mati)}
+            value={v.today.mati} format={formatInt}
             unit="ekor"
             icon={HeartPulse}
             tone="rose"

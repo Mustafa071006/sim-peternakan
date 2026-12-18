@@ -28,6 +28,24 @@ class VaksinasiController {
       next(error);
     }
   }
+
+  static async update(req, res, next) {
+    try {
+      const result = await VaksinasiService.update(req.params.id, req.body, req.user);
+      return ResponseHelper.updated(res, result, "Data vaksinasi berhasil diperbarui.");
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async delete(req, res, next) {
+    try {
+      await VaksinasiService.delete(req.params.id, req.user);
+      return ResponseHelper.deleted(res, "Data vaksinasi berhasil dihapus.");
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export default VaksinasiController;
